@@ -28,6 +28,14 @@ pipeline {
                 sh 'mvn -B clean compile'
             }
         }
+         stage('Approval') {
+            options {
+                timeout(time: 5, unit: 'MINUTES')
+            }
+            steps {
+                input message: "Deploy build #${BUILD_NUMBER} to the server?", ok: 'Deploy'
+            }
+        }
         stage('Test') {
             steps {
                 sh 'mvn -B test'
@@ -65,14 +73,6 @@ pipeline {
                     curl -fsS http://localhost:8081/
                     curl -fsS "http://localhost:8081/add?a=2&b=3" | grep -x 5
                 '''
-            }
-        }
-        stage('Approval') {
-            options {
-                timeout(time: 5, unit: 'MINUTES')
-            }
-            steps {
-                input message: "Deploy build #${BUILD_NUMBER} to the server?", ok: 'Deploy'
             }
         }
     }
